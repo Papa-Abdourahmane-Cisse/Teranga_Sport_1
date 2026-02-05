@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#E63946">
+    <title>Salle Téranga Fitness - Gestion des Abonnements</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #E63946;
+            --primary-dark: #C91722;
+            --secondary: #F4A261;
+            --accent: #2A9D8F;
+            --dark: #1D1D1F;
+            --dark-card: #2C2C2E;
+            --text-light: #F5F5F7;
+            --text-gray: #A8A8A8;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #E63946;
+            --border: #3A3A3C;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #0F0C29 0%, #1A1A2E 50%, #16213E 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(230, 57, 70, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .logo-text h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .logo-text p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .stat-box {
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-box h3 {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .stat-box p {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            background: var(--dark-card);
+            padding: 0.5rem 2rem;
+            display: flex;
+            gap: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-light);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Section */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-card {
+            background: var(--dark-card);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(230, 57, 70, 0.2);
+        }
+
+        .dashboard-card h3 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-gray);
+            margin-bottom: 1rem;
+        }
+
+        .dashboard-card .number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: 'Bebas Neue', cursive;
+            letter-spacing: 2px;
+        }
+
+        /* Form */
+        .form-card {
+            background: var(--dark-card);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .form-card h2 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group select {
+            background: var(--dark);
+            border: 2px solid var(--border);
+            color: var(--text-light);
+            padding: 0.9rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.1);
+        }
+
+        .photo-upload {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .photo-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            object-fit: cover;
+            display: none;
+        }
+
+        .photo-preview.show {
+            display: block;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(230, 57, 70, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--dark);
+            color: var(--text-light);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Search */
+        .search-bar {
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--dark-card);
+            border: 2px solid var(--border);
+            color: var(--text-light);
+            padding: 1.2rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-gray);
+        }
+
+        /* Members Grid */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .member-card {
+            background: var(--dark-card);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(230, 57, 70, 0.2);
+            border-color: var(--primary);
+        }
+
+        .member-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .member-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid white;
+            object-fit: cover;
+            margin: 0 auto;
+        }
+
+        .member-body {
+            padding: 1.5rem;
+        }
+
+        .member-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .member-id {
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .member-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            background: var(--dark);
+            border-radius: 6px;
+        }
+
+        .info-label {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-active {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-expired {
+            background: rgba(230, 57, 70, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .status-suspended {
+            background: rgba(255, 152, 0, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .member-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .member-actions button {
+            flex: 1;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            overflow-y: auto;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: var(--dark-card);
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            position: relative;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 2rem;
+            border-radius: 20px 20px 0 0;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 5px solid var(--primary);
+            object-fit: cover;
+            margin: 0 auto 1rem;
+        }
+
+        .profile-name {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .qr-code-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .qr-code {
+            max-width: 250px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: var(--dark);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid var(--border);
+        }
+
+        .stat-card h4 {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: 'Bebas Neue', cursive;
+        }
+
+        /* Access History */
+        .access-history {
+            margin-top: 2rem;
+        }
+
+        .access-history h3 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .access-item {
+            background: var(--dark);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .access-date {
+            font-weight: 600;
+        }
+
+        .access-time {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Confirmation Dialog */
+        .confirm-dialog {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--dark-card);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            max-width: 400px;
+            width: 90%;
+            display: none;
+            animation: slideUp 0.3s;
+        }
+
+        .confirm-dialog.show {
+            display: block;
+        }
+
+        .confirm-dialog h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .confirm-dialog p {
+            margin-bottom: 1.5rem;
+            color: var(--text-gray);
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .confirm-actions button {
+            flex: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-stats {
+                width: 100%;
+                justify-content: space-around;
+                flex-wrap: wrap;
+            }
+
+            .stat-box {
+                padding: 0.5rem 1rem;
+                min-width: 80px;
+            }
+
+            .stat-box h3 {
+                font-size: 1.5rem;
+            }
+
+            .stat-box p {
+                font-size: 0.65rem;
+            }
+
+            .logo-text h1 {
+                font-size: 1.8rem;
+                text-align: center;
+            }
+
+            .logo-text p {
+                font-size: 0.75rem;
+                text-align: center;
+            }
+
+            .logo {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .logo-icon {
+                font-size: 2.5rem;
+            }
+
+            .nav-tabs {
+                overflow-x: auto;
+                padding: 0.5rem 1rem;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .nav-tabs::-webkit-scrollbar {
+                display: none;
+            }
+
+            .nav-tab {
+                padding: 0.75rem 1.2rem;
+                white-space: nowrap;
+                font-size: 0.9rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+                margin: 1rem auto;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .form-card {
+                padding: 1.5rem;
+            }
+
+            .form-card h2 {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .members-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .dashboard-card {
+                padding: 1.5rem;
+            }
+
+            .dashboard-card .number {
+                font-size: 2.5rem;
+            }
+
+            .modal {
+                padding: 1rem;
+            }
+
+            .modal-content {
+                margin: 0;
+                max-height: 95vh;
+                width: 100%;
+            }
+
+            .modal-header {
+                padding: 1.5rem;
+            }
+
+            .modal-body {
+                padding: 1.5rem;
+            }
+
+            .profile-photo {
+                width: 120px;
+                height: 120px;
+            }
+
+            .profile-name {
+                font-size: 1.5rem;
+            }
+
+            .qr-code-section {
+                padding: 1.5rem;
+            }
+
+            #modalQRCode {
+                max-width: 200px;
+                margin: 0 auto;
+            }
+
+            #modalQRCode canvas {
+                max-width: 100% !important;
+                height: auto !important;
+            }
+
+            .btn {
+                padding: 0.9rem 1.5rem;
+                font-size: 0.9rem;
+            }
+
+            .btn-small {
+                padding: 0.6rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .search-input {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+
+            .member-actions {
+                flex-direction: column;
+            }
+
+            .member-actions button {
+                width: 100%;
+            }
+
+            .confirm-dialog {
+                width: 95%;
+                padding: 1.5rem;
+            }
+
+            /* Scanner QR mobile */
+            #qr-reader {
+                max-width: 100%;
+            }
+
+            #qr-reader video {
+                max-width: 100% !important;
+                height: auto !important;
+            }
+
+            .scanner-controls {
+                flex-direction: column;
+            }
+
+            .camera-select {
+                max-width: 100%;
+            }
+
+            /* Touch optimization */
+            button, .btn, .member-card, .nav-tab {
+                -webkit-tap-highlight-color: rgba(230, 57, 70, 0.2);
+            }
+
+            /* Prevent zoom on input focus */
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Small mobile devices */
+        @media (max-width: 480px) {
+            .header {
+                padding: 1rem;
+            }
+
+            .logo-text h1 {
+                font-size: 1.5rem;
+            }
+
+            .stat-box {
+                padding: 0.4rem 0.8rem;
+            }
+
+            .stat-box h3 {
+                font-size: 1.3rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-card {
+                padding: 1rem;
+            }
+
+            .modal-header {
+                padding: 1rem;
+            }
+
+            .modal-body {
+                padding: 1rem;
+            }
+
+            .profile-photo {
+                width: 100px;
+                height: 100px;
+            }
+
+            .qr-code-section {
+                padding: 1rem;
+            }
+
+            #modalQRCode {
+                max-width: 180px;
+            }
+        }
+
+        /* Landscape mobile */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .header {
+                padding: 0.5rem 1rem;
+            }
+
+            .logo-text h1 {
+                font-size: 1.3rem;
+            }
+
+            .logo-text p {
+                display: none;
+            }
+
+            .stat-box h3 {
+                font-size: 1.2rem;
+            }
+
+            .modal-content {
+                max-height: 98vh;
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-gray);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .alert-success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-danger {
+            background: rgba(230, 57, 70, 0.2);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(255, 152, 0, 0.2);
+            border: 1px solid var(--warning);
+            color: var(--warning);
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* QR Scanner */
+        .qr-scanner-container {
+            background: var(--dark);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid var(--border);
+        }
+
+        .qr-scanner-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .qr-scanner-header h3 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5rem;
+            color: var(--primary);
+            letter-spacing: 2px;
+        }
+
+        #qr-reader {
+            border-radius: 10px;
+            overflow: hidden;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        #qr-reader video {
+            border-radius: 10px;
+        }
+
+        .scanner-controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            justify-content: center;
+        }
+
+        .camera-select {
+            background: var(--dark-card);
+            border: 2px solid var(--border);
+            color: var(--text-light);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .scanner-status {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+
+        .scanner-status.scanning {
+            background: rgba(42, 157, 143, 0.2);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .scanner-status.stopped {
+            background: rgba(168, 168, 168, 0.2);
+            color: var(--text-gray);
+            border: 1px solid var(--text-gray);
+        }
+
+        .scan-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: block;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🏋️</div>
+                <div class="logo-text">
+                    <h1>SALLE TÉRANGA FITNESS</h1>
+                    <p>Gestion Professionnelle des Abonnements</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-box">
+                    <h3 id="totalMembers">0</h3>
+                    <p>Adhérents</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="activeMembers">0</h3>
+                    <p>Actifs</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="todayAccess">0</h3>
+                    <p>Aujourd'hui</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('dashboard')">📊 Tableau de Bord</button>
+        <button class="nav-tab" onclick="switchTab('add-member')">➕ Nouvel Adhérent</button>
+        <button class="nav-tab" onclick="switchTab('members')">👥 Adhérents</button>
+        <button class="nav-tab" onclick="switchTab('access')">🚪 Contrôle d'Accès</button>
+    </nav>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>Total Adhérents</h3>
+                    <div class="number" id="dashTotalMembers">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Abonnements Actifs</h3>
+                    <div class="number" id="dashActiveMembers">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Abonnements Expirés</h3>
+                    <div class="number" id="dashExpiredMembers">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Accès Aujourd'hui</h3>
+                    <div class="number" id="dashTodayAccess">0</div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h2>📊 Analyse de Fréquentation</h2>
+                <div id="attendanceAnalysis"></div>
+            </div>
+
+            <div class="form-card">
+                <h2>⚠️ Alertes d'Expiration</h2>
+                <div id="expirationAlerts"></div>
+            </div>
+
+            <div class="form-card">
+                <h2>⚠️ Adhérents avec Forte Absence</h2>
+                <div id="absenceAlerts"></div>
+            </div>
+        </section>
+
+        <!-- Add Member Section -->
+        <section id="add-member" class="section">
+            <div class="form-card">
+                <h2>➕ Ajouter un Nouvel Adhérent</h2>
+                <div style="background: rgba(42, 157, 143, 0.1); border: 1px solid var(--accent); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                    <p style="color: var(--accent); font-size: 0.9rem; margin: 0;">
+                        💡 <strong>ID automatique:</strong> Le code d'accès sera généré automatiquement avec les 2 premières lettres du prénom + un numéro.
+                        <br>Exemple: <strong>Papa Abdourahmane Cissé</strong> → Code: <strong>Pa01</strong>
+                    </p>
+                </div>
+                <form id="memberForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Prénom</label>
+                            <input type="text" id="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nom</label>
+                            <input type="text" id="lastName" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Photo de l'Adhérent</label>
+                            <div class="photo-upload">
+                                <input type="file" id="photo" accept="image/*">
+                                <img id="photoPreview" class="photo-preview" alt="Aperçu">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Type d'Abonnement</label>
+                            <select id="subscriptionType" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="mensuel">Mensuel (30 jours)</option>
+                                <option value="trimestriel">Trimestriel (90 jours)</option>
+                                <option value="semestriel">Semestriel (180 jours)</option>
+                                <option value="annuel">Annuel (365 jours)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date de Début</label>
+                            <input type="date" id="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre de Séances Incluses</label>
+                            <input type="number" id="totalSessions" min="1" value="30" required>
+                        </div>
+                    </div>
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-primary">💾 Enregistrer l'Adhérent</button>
+                        <button type="reset" class="btn btn-secondary">🔄 Réinitialiser</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Members Section -->
+        <section id="members" class="section">
+            <div class="search-bar">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍 Rechercher par nom, prénom ou numéro d'adhérent...">
+            </div>
+            <div id="membersGrid" class="members-grid"></div>
+        </section>
+
+        <!-- Access Control Section -->
+        <section id="access" class="section">
+            <div class="form-card">
+                <h2>🚪 Contrôle d'Accès</h2>
+                
+                <!-- QR Scanner -->
+                <div class="qr-scanner-container">
+                    <div class="qr-scanner-header">
+                        <h3>📷 Scanner QR Code</h3>
+                    </div>
+                    
+                    <div style="background: rgba(42, 157, 143, 0.1); border: 1px solid var(--accent); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                        <p style="color: var(--accent); font-size: 0.9rem; margin: 0;">
+                            💡 <strong>Astuce:</strong> Pour utiliser la caméra, vous devez autoriser l'accès dans votre navigateur. 
+                            Si vous utilisez un fichier local, certains navigateurs peuvent bloquer l'accès à la caméra. 
+                            Dans ce cas, utilisez la saisie manuelle ci-dessous.
+                        </p>
+                    </div>
+                    
+                    <div id="qr-reader-container" style="display: none;">
+                        <div id="qr-reader"></div>
+                        <div class="scanner-controls">
+                            <select id="camera-select" class="camera-select">
+                                <option value="">Sélectionner une caméra...</option>
+                            </select>
+                        </div>
+                        <div id="scanner-status" class="scanner-status stopped">
+                            Caméra arrêtée
+                        </div>
+                    </div>
+                    
+                    <div id="scanner-placeholder" style="text-align: center; padding: 2rem;">
+                        <div class="scan-icon">📷</div>
+                        <p style="color: var(--text-gray); margin-bottom: 1rem;">
+                            Cliquez sur le bouton ci-dessous pour activer le scanner QR
+                        </p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+                        <button type="button" class="btn btn-primary" id="start-scanner-btn" onclick="startScanner()">
+                            📷 Démarrer le Scanner
+                        </button>
+                        <button type="button" class="btn btn-danger" id="stop-scanner-btn" onclick="stopScanner()" style="display: none;">
+                            ⏹ Arrêter le Scanner
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manual Entry -->
+                <div style="text-align: center; margin: 2rem 0; color: var(--text-gray);">
+                    <p>───────── OU ─────────</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Entrer le Numéro d'Adhérent Manuellement</label>
+                        <input type="text" id="accessCode" placeholder="Ex: Pa01, Ab02, Mo03...">
+                    </div>
+                    <div class="form-group">
+                        <button type="button" class="btn btn-success" onclick="validateAccess()">✅ Valider l'Accès</button>
+                    </div>
+                </div>
+                <div id="accessResult" style="margin-top: 2rem;"></div>
+            </div>
+
+            <div class="form-card">
+                <h2>📊 Historique des Accès (Aujourd'hui)</h2>
+                <div id="todayAccessHistory"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Member Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeModal()">×</button>
+                <div class="profile-header">
+                    <img id="modalPhoto" class="profile-photo" alt="Photo">
+                    <h2 class="profile-name" id="modalName"></h2>
+                    <p id="modalId" style="color: rgba(255,255,255,0.7);"></p>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="qr-code-section">
+                    <h3 style="color: #333; margin-bottom: 1rem; font-family: 'Bebas Neue', cursive; letter-spacing: 2px;">CARTE D'ACCÈS NUMÉRIQUE</h3>
+                    <div id="modalQRCode"></div>
+                    <button class="btn btn-primary" onclick="downloadQRCode()" style="margin-top: 1.5rem; width: 100%; font-size: 1rem; padding: 1rem;">
+                        📥 Télécharger le QR Code
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Type d'Abonnement</h4>
+                        <div class="value" id="modalType" style="font-size: 1.3rem; text-transform: uppercase;"></div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Statut</h4>
+                        <div id="modalStatus"></div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Jours Restants</h4>
+                        <div class="value" id="modalDaysLeft"></div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Séances Restantes</h4>
+                        <div class="value" id="modalSessionsLeft"></div>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Date de Début</span>
+                    <span class="info-value" id="modalStartDate"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Date d'Expiration</span>
+                    <span class="info-value" id="modalEndDate"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Séances Effectuées</span>
+                    <span class="info-value" id="modalSessionsDone"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Total Séances</span>
+                    <span class="info-value" id="modalTotalSessions"></span>
+                </div>
+
+                <div class="access-history" id="modalAccessHistory"></div>
+
+                <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                    <button class="btn btn-success" onclick="renewSubscription()">🔁 Renouveler</button>
+                    <button class="btn btn-danger" onclick="confirmDelete()">🗑 Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirmDialog" class="confirm-dialog">
+        <h3>⚠️ Confirmation</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+            <button class="btn btn-danger" id="confirmYes">Oui, Supprimer</button>
+            <button class="btn btn-secondary" onclick="closeConfirm()">Annuler</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        // Data Storage
+        let members = JSON.parse(localStorage.getItem('terangaMembers')) || [];
+        let accessHistory = JSON.parse(localStorage.getItem('terangaAccessHistory')) || [];
+        let currentMember = null;
+        let html5QrCode = null;
+        let isScanning = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboard();
+            renderMembers();
+            updateAccessHistory();
+            
+            // Set default date to today
+            document.getElementById('startDate').valueAsDate = new Date();
+
+            // Photo preview
+            document.getElementById('photo').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const preview = document.getElementById('photoPreview');
+                        preview.src = event.target.result;
+                        preview.classList.add('show');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                renderMembers(e.target.value);
+            });
+
+            // Form submission
+            document.getElementById('memberForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addMember();
+            });
+
+            // Access code enter key
+            document.getElementById('accessCode').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    validateAccess();
+                }
+            });
+        });
+
+        // Generate Member ID based on initials
+        function generateMemberId(firstName, lastName) {
+            // Get first 2 letters of first name
+            const firstInitial = firstName.substring(0, 2).toUpperCase();
+            
+            // Find the next available number for this initial combination
+            const existingIds = members
+                .map(m => m.id)
+                .filter(id => id.startsWith(firstInitial))
+                .map(id => {
+                    const num = id.replace(firstInitial, '');
+                    return parseInt(num) || 0;
+                })
+                .sort((a, b) => b - a);
+            
+            const nextNumber = existingIds.length > 0 ? existingIds[0] + 1 : 1;
+            const paddedNumber = nextNumber.toString().padStart(2, '0');
+            
+            return `${firstInitial}${paddedNumber}`;
+        }
+
+        // Calculate Subscription Duration
+        function getSubscriptionDays(type) {
+            const days = {
+                'mensuel': 30,
+                'trimestriel': 90,
+                'semestriel': 180,
+                'annuel': 365
+            };
+            return days[type] || 30;
+        }
+
+        // Add Member
+        function addMember() {
+            const photoFile = document.getElementById('photo').files[0];
+            const photoPreview = document.getElementById('photoPreview');
+            
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            
+            // Validate that names are not empty
+            if (!firstName || !lastName) {
+                showAlert('danger', '❌ Le prénom et le nom sont obligatoires');
+                return;
+            }
+            
+            const member = {
+                id: generateMemberId(firstName, lastName),
+                firstName: firstName,
+                lastName: lastName,
+                photo: photoPreview.src || 'https://via.placeholder.com/150',
+                subscriptionType: document.getElementById('subscriptionType').value,
+                startDate: document.getElementById('startDate').value,
+                totalSessions: parseInt(document.getElementById('totalSessions').value),
+                sessionsDone: 0,
+                accessHistory: [],
+                lastAccessDate: null, // Track last access to calculate days
+                daysUsed: 0, // Days actually used (présence effective)
+                createdAt: new Date().toISOString()
+            };
+
+            const duration = getSubscriptionDays(member.subscriptionType);
+            // No longer calculate fixed end date - it depends on usage
+            member.duration = duration;
+            member.endDate = null; // Will be calculated dynamically
+
+            members.push(member);
+            localStorage.setItem('terangaMembers', JSON.stringify(members));
+
+            showAlert('success', `✅ Adhérent ${member.firstName} ${member.lastName} ajouté avec succès! (ID: ${member.id})`);
+            
+            document.getElementById('memberForm').reset();
+            document.getElementById('photoPreview').classList.remove('show');
+            
+            updateDashboard();
+            renderMembers();
+            switchTab('members');
+        }
+
+        // Get Member Status
+        function getMemberStatus(member) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const startDate = new Date(member.startDate);
+            startDate.setHours(0, 0, 0, 0);
+            
+            // Calculate days since subscription started
+            const daysSinceStart = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+            
+            // Check if subscription period has ended
+            if (daysSinceStart >= member.duration) {
+                return 'expired';
+            }
+            
+            // Check if all sessions are used
+            if (member.sessionsDone >= member.totalSessions) {
+                return 'expired';
+            }
+            
+            return 'active';
+        }
+
+        // Get Days Left (from total subscription duration)
+        function getDaysLeft(member) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const startDate = new Date(member.startDate);
+            startDate.setHours(0, 0, 0, 0);
+            
+            const daysSinceStart = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+            const daysLeft = member.duration - daysSinceStart;
+            
+            return Math.max(0, daysLeft);
+        }
+
+        // Get Days Used (days since subscription started)
+        function getDaysUsed(member) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const startDate = new Date(member.startDate);
+            startDate.setHours(0, 0, 0, 0);
+            
+            const daysSinceStart = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+            
+            return Math.min(daysSinceStart, member.duration);
+        }
+
+        // Get Days Present (actual days the member came to the gym)
+        function getDaysPresent(member) {
+            if (!member.accessHistory || member.accessHistory.length === 0) {
+                return 0;
+            }
+            
+            // Get unique dates from access history
+            const uniqueDates = new Set(
+                member.accessHistory.map(timestamp => {
+                    return new Date(timestamp).toISOString().split('T')[0];
+                })
+            );
+            
+            return uniqueDates.size;
+        }
+
+        // Get Days Absent (days used but not present)
+        function getDaysAbsent(member) {
+            const daysUsed = getDaysUsed(member);
+            const daysPresent = getDaysPresent(member);
+            return Math.max(0, daysUsed - daysPresent);
+        }
+
+        // Get Attendance Rate
+        function getAttendanceRate(member) {
+            const daysUsed = getDaysUsed(member);
+            if (daysUsed === 0) return 0;
+            
+            const daysPresent = getDaysPresent(member);
+            return Math.round((daysPresent / daysUsed) * 100);
+        }
+
+        // Get End Date
+        function getEndDate(member) {
+            const startDate = new Date(member.startDate);
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + member.duration);
+            return endDate.toISOString().split('T')[0];
+        }
+
+        // Get Sessions Left
+        function getSessionsLeft(member) {
+            return Math.max(0, member.totalSessions - member.sessionsDone);
+        }
+
+        // Render Members
+        function renderMembers(searchTerm = '') {
+            const grid = document.getElementById('membersGrid');
+            const filtered = members.filter(m => 
+                m.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                m.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                m.id.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <h3>Aucun adhérent trouvé</h3>
+                        <p>Commencez par ajouter votre premier adhérent</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(member => {
+                const status = getMemberStatus(member);
+                const daysLeft = getDaysLeft(member);
+                const sessionsLeft = getSessionsLeft(member);
+                const daysUsed = getDaysUsed(member);
+                const daysPresent = getDaysPresent(member);
+                const daysAbsent = getDaysAbsent(member);
+                const attendanceRate = getAttendanceRate(member);
+                
+                return `
+                    <div class="member-card" onclick="showProfile('${member.id}')">
+                        <div class="member-header">
+                            <img src="${member.photo}" class="member-photo" alt="${member.firstName}">
+                        </div>
+                        <div class="member-body">
+                            <div class="member-name">${member.firstName} ${member.lastName}</div>
+                            <div class="member-id">#${member.id}</div>
+                            
+                            <div class="member-info">
+                                <div class="info-row">
+                                    <span class="info-label">Statut</span>
+                                    <span class="status-badge status-${status}">
+                                        ${status === 'active' ? 'Actif' : status === 'expired' ? 'Expiré' : 'Suspendu'}
+                                    </span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Jours restants</span>
+                                    <span class="info-value">${daysLeft} / ${member.duration}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Séances</span>
+                                    <span class="info-value">${sessionsLeft} / ${member.totalSessions}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Présences</span>
+                                    <span class="info-value" style="color: var(--success)">${daysPresent} jours</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Absences</span>
+                                    <span class="info-value" style="color: var(--danger)">${daysAbsent} jours</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Assiduité</span>
+                                    <span class="info-value" style="color: ${attendanceRate >= 70 ? 'var(--success)' : attendanceRate >= 40 ? 'var(--warning)' : 'var(--danger)'}">
+                                        ${attendanceRate}%
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Show Profile
+        function showProfile(memberId) {
+            const member = members.find(m => m.id === memberId);
+            if (!member) return;
+            
+            currentMember = member;
+            const status = getMemberStatus(member);
+            const daysLeft = getDaysLeft(member);
+            const sessionsLeft = getSessionsLeft(member);
+            const daysUsed = getDaysUsed(member);
+            const daysPresent = getDaysPresent(member);
+            const daysAbsent = getDaysAbsent(member);
+            const attendanceRate = getAttendanceRate(member);
+            const endDate = getEndDate(member);
+
+            document.getElementById('modalPhoto').src = member.photo;
+            document.getElementById('modalName').textContent = `${member.firstName} ${member.lastName}`;
+            document.getElementById('modalId').textContent = `#${member.id}`;
+            document.getElementById('modalType').textContent = member.subscriptionType;
+            document.getElementById('modalStatus').innerHTML = `
+                <span class="status-badge status-${status}">
+                    ${status === 'active' ? 'Actif' : status === 'expired' ? 'Expiré' : 'Suspendu'}
+                </span>
+            `;
+            document.getElementById('modalDaysLeft').textContent = daysLeft;
+            document.getElementById('modalSessionsLeft').textContent = sessionsLeft;
+            document.getElementById('modalStartDate').textContent = new Date(member.startDate).toLocaleDateString('fr-FR');
+            document.getElementById('modalEndDate').textContent = new Date(endDate).toLocaleDateString('fr-FR');
+            document.getElementById('modalSessionsDone').textContent = member.sessionsDone;
+            document.getElementById('modalTotalSessions').textContent = member.totalSessions;
+
+            // Generate QR Code
+            const qrContainer = document.getElementById('modalQRCode');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: member.id,
+                width: 250,
+                height: 250,
+                colorDark: '#E63946',
+                colorLight: '#ffffff',
+            });
+
+            // Update statistics section with absence tracking
+            const statsHtml = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Type d'Abonnement</h4>
+                        <div class="value" style="font-size: 1.3rem; text-transform: uppercase;">${member.subscriptionType}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Statut</h4>
+                        <div>
+                            <span class="status-badge status-${status}">
+                                ${status === 'active' ? 'Actif' : status === 'expired' ? 'Expiré' : 'Suspendu'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Jours Restants</h4>
+                        <div class="value">${daysLeft}</div>
+                        <small style="color: var(--text-gray);">sur ${member.duration} jours</small>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Séances Restantes</h4>
+                        <div class="value">${sessionsLeft}</div>
+                        <small style="color: var(--text-gray);">sur ${member.totalSessions} séances</small>
+                    </div>
+                    <div class="stat-card" style="background: rgba(76, 175, 80, 0.1); border-color: var(--success);">
+                        <h4>📅 Jours Écoulés</h4>
+                        <div class="value" style="color: var(--success);">${daysUsed}</div>
+                        <small style="color: var(--text-gray);">depuis le début</small>
+                    </div>
+                    <div class="stat-card" style="background: rgba(42, 157, 143, 0.1); border-color: var(--accent);">
+                        <h4>✅ Jours de Présence</h4>
+                        <div class="value" style="color: var(--accent);">${daysPresent}</div>
+                        <small style="color: var(--text-gray);">jours venus</small>
+                    </div>
+                    <div class="stat-card" style="background: rgba(230, 57, 70, 0.1); border-color: var(--danger);">
+                        <h4>❌ Jours d'Absence</h4>
+                        <div class="value" style="color: var(--danger);">${daysAbsent}</div>
+                        <small style="color: var(--text-gray);">jours perdus</small>
+                    </div>
+                    <div class="stat-card" style="background: rgba(244, 162, 97, 0.1); border-color: var(--secondary);">
+                        <h4>📊 Taux d'Assiduité</h4>
+                        <div class="value" style="color: ${attendanceRate >= 70 ? 'var(--success)' : attendanceRate >= 40 ? 'var(--warning)' : 'var(--danger)'};">
+                            ${attendanceRate}%
+                        </div>
+                        <small style="color: var(--text-gray);">${attendanceRate >= 70 ? 'Excellent' : attendanceRate >= 40 ? 'Moyen' : 'Faible'}</small>
+                    </div>
+                </div>
+            `;
+
+            // Replace the stats grid
+            const statsContainer = document.querySelector('.stats-grid');
+            if (statsContainer) {
+                statsContainer.outerHTML = statsHtml;
+            }
+
+            // Access History
+            const historyHtml = member.accessHistory && member.accessHistory.length > 0
+                ? `<h3>Historique des Accès (${member.accessHistory.length} visites)</h3>${member.accessHistory.slice(-10).reverse().map(access => `
+                    <div class="access-item">
+                        <span class="access-date">${new Date(access).toLocaleDateString('fr-FR')}</span>
+                        <span class="access-time">${new Date(access).toLocaleTimeString('fr-FR')}</span>
+                    </div>
+                `).join('')}`
+                : '<p style="color: var(--text-gray); text-align: center;">Aucun accès enregistré</p>';
+            
+            document.getElementById('modalAccessHistory').innerHTML = historyHtml;
+
+            document.getElementById('profileModal').classList.add('show');
+        }
+
+        // Close Modal
+        function closeModal() {
+            document.getElementById('profileModal').classList.remove('show');
+            currentMember = null;
+        }
+
+        // Download QR Code
+        function downloadQRCode() {
+            if (!currentMember) return;
+            
+            try {
+                // Get the QR code canvas
+                const qrContainer = document.getElementById('modalQRCode');
+                const canvas = qrContainer.querySelector('canvas');
+                
+                if (!canvas) {
+                    showAlert('danger', '❌ QR Code non trouvé');
+                    return;
+                }
+                
+                // Create a new canvas with white background and member info
+                const finalCanvas = document.createElement('canvas');
+                const ctx = finalCanvas.getContext('2d');
+                
+                // Set canvas size (QR code + padding + text area)
+                const padding = 40;
+                const textHeight = 150;
+                finalCanvas.width = canvas.width + (padding * 2);
+                finalCanvas.height = canvas.height + (padding * 2) + textHeight;
+                
+                // Fill white background
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+                
+                // Add header
+                ctx.fillStyle = '#E63946';
+                ctx.fillRect(0, 0, finalCanvas.width, 60);
+                
+                // Add logo text
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 24px Montserrat, Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🏋️ SALLE TÉRANGA FITNESS', finalCanvas.width / 2, 38);
+                
+                // Draw QR code
+                ctx.drawImage(canvas, padding, 80);
+                
+                // Add member info
+                const infoY = canvas.height + 100;
+                
+                ctx.fillStyle = '#1D1D1F';
+                ctx.font = 'bold 20px Montserrat, Arial, sans-serif';
+                ctx.fillText(`${currentMember.firstName} ${currentMember.lastName}`, finalCanvas.width / 2, infoY);
+                
+                ctx.font = '16px Montserrat, Arial, sans-serif';
+                ctx.fillStyle = '#666666';
+                ctx.fillText(`ID: ${currentMember.id}`, finalCanvas.width / 2, infoY + 25);
+                
+                ctx.fillText(`Abonnement: ${currentMember.subscriptionType.toUpperCase()}`, finalCanvas.width / 2, infoY + 50);
+                
+                const status = getMemberStatus(currentMember);
+                ctx.fillStyle = status === 'active' ? '#4CAF50' : '#E63946';
+                ctx.fillText(`Statut: ${status === 'active' ? 'ACTIF' : 'EXPIRÉ'}`, finalCanvas.width / 2, infoY + 75);
+                
+                // Convert to blob and download
+                finalCanvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.download = `QRCode_${currentMember.firstName}_${currentMember.lastName}_${currentMember.id}.png`;
+                    link.href = url;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                    
+                    showAlert('success', '✅ QR Code téléchargé avec succès!');
+                });
+                
+            } catch (error) {
+                console.error('Erreur lors du téléchargement:', error);
+                showAlert('danger', '❌ Erreur lors du téléchargement du QR Code');
+            }
+        }
+
+        // Confirm Delete
+        function confirmDelete() {
+            if (!currentMember) return;
+            
+            document.getElementById('confirmMessage').textContent = 
+                `Êtes-vous sûr de vouloir supprimer définitivement l'adhérent ${currentMember.firstName} ${currentMember.lastName} ?`;
+            
+            document.getElementById('confirmYes').onclick = function() {
+                deleteMember();
+            };
+            
+            document.getElementById('confirmDialog').classList.add('show');
+        }
+
+        // Delete Member
+        function deleteMember() {
+            if (!currentMember) return;
+            
+            members = members.filter(m => m.id !== currentMember.id);
+            localStorage.setItem('terangaMembers', JSON.stringify(members));
+            
+            closeConfirm();
+            closeModal();
+            
+            showAlert('success', '✅ Adhérent supprimé avec succès!');
+            updateDashboard();
+            renderMembers();
+        }
+
+        // Close Confirm
+        function closeConfirm() {
+            document.getElementById('confirmDialog').classList.remove('show');
+        }
+
+        // Renew Subscription
+        function renewSubscription() {
+            if (!currentMember) return;
+            
+            const newStartDate = prompt('Date de début du renouvellement (AAAA-MM-JJ):', new Date().toISOString().split('T')[0]);
+            if (!newStartDate) return;
+            
+            const newType = prompt('Type d\'abonnement (mensuel/trimestriel/semestriel/annuel):', currentMember.subscriptionType);
+            if (!newType) return;
+            
+            const newSessions = prompt('Nombre de séances:', currentMember.totalSessions);
+            if (!newSessions) return;
+            
+            const memberIndex = members.findIndex(m => m.id === currentMember.id);
+            if (memberIndex === -1) return;
+            
+            const duration = getSubscriptionDays(newType);
+            
+            members[memberIndex].startDate = newStartDate;
+            members[memberIndex].subscriptionType = newType;
+            members[memberIndex].duration = duration;
+            members[memberIndex].totalSessions = parseInt(newSessions);
+            members[memberIndex].sessionsDone = 0;
+            members[memberIndex].accessHistory = [];
+            
+            localStorage.setItem('terangaMembers', JSON.stringify(members));
+            
+            closeModal();
+            showAlert('success', '✅ Abonnement renouvelé avec succès! Toutes les statistiques ont été réinitialisées.');
+            updateDashboard();
+            renderMembers();
+        }
+
+        // QR Scanner Functions
+        async function startScanner() {
+            try {
+                // Check if running on HTTPS or localhost
+                const isSecure = window.location.protocol === 'https:' || 
+                                window.location.hostname === 'localhost' || 
+                                window.location.hostname === '127.0.0.1' ||
+                                window.location.protocol === 'file:';
+                
+                if (!isSecure && window.location.protocol !== 'file:') {
+                    showAlert('warning', '⚠️ Pour utiliser la caméra, ouvrez ce fichier via HTTPS ou un serveur local');
+                    return;
+                }
+
+                // Initialize scanner
+                if (!html5QrCode) {
+                    html5QrCode = new Html5Qrcode("qr-reader");
+                }
+
+                // Show scanner UI
+                document.getElementById('scanner-placeholder').style.display = 'none';
+                document.getElementById('qr-reader-container').style.display = 'block';
+                document.getElementById('start-scanner-btn').style.display = 'none';
+                document.getElementById('stop-scanner-btn').style.display = 'inline-block';
+
+                // Get available cameras
+                const cameras = await Html5Qrcode.getCameras();
+                
+                if (cameras && cameras.length > 0) {
+                    const cameraSelect = document.getElementById('camera-select');
+                    cameraSelect.innerHTML = cameras.map((camera, index) => 
+                        `<option value="${camera.id}">${camera.label || `Caméra ${index + 1}`}</option>`
+                    ).join('');
+
+                    // Start scanning with the first camera (prefer back camera on mobile)
+                    const backCamera = cameras.find(camera => 
+                        camera.label.toLowerCase().includes('back') || 
+                        camera.label.toLowerCase().includes('rear') ||
+                        camera.label.toLowerCase().includes('arrière')
+                    );
+                    const cameraId = backCamera ? backCamera.id : cameras[0].id;
+                    
+                    await html5QrCode.start(
+                        cameraId,
+                        {
+                            fps: 10,
+                            qrbox: { width: 250, height: 250 },
+                            aspectRatio: 1.0
+                        },
+                        onScanSuccess,
+                        onScanFailure
+                    );
+
+                    isScanning = true;
+                    updateScannerStatus('scanning', '🔍 Scanner actif - Présentez le QR code');
+
+                    // Handle camera change
+                    cameraSelect.onchange = async function() {
+                        if (isScanning) {
+                            await html5QrCode.stop();
+                            await html5QrCode.start(
+                                this.value,
+                                {
+                                    fps: 10,
+                                    qrbox: { width: 250, height: 250 },
+                                    aspectRatio: 1.0
+                                },
+                                onScanSuccess,
+                                onScanFailure
+                            );
+                        }
+                    };
+                } else {
+                    showAlert('danger', '❌ Aucune caméra détectée sur cet appareil');
+                    stopScanner();
+                }
+            } catch (err) {
+                console.error('Erreur lors du démarrage du scanner:', err);
+                
+                let errorMessage = '❌ Impossible d\'accéder à la caméra. ';
+                
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    errorMessage += 'Veuillez autoriser l\'accès à la caméra dans les paramètres de votre navigateur.';
+                } else if (err.name === 'NotFoundError') {
+                    errorMessage += 'Aucune caméra trouvée sur cet appareil.';
+                } else if (err.name === 'NotReadableError') {
+                    errorMessage += 'La caméra est déjà utilisée par une autre application.';
+                } else if (err.name === 'OverconstrainedError') {
+                    errorMessage += 'Les contraintes de la caméra ne peuvent pas être satisfaites.';
+                } else if (err.name === 'NotSupportedError') {
+                    errorMessage += 'Votre navigateur ne supporte pas l\'accès à la caméra. Essayez avec Chrome, Firefox ou Safari.';
+                } else {
+                    errorMessage += 'Erreur: ' + err.message;
+                }
+                
+                showAlert('danger', errorMessage);
+                stopScanner();
+            }
+        }
+
+        async function stopScanner() {
+            try {
+                if (html5QrCode && isScanning) {
+                    await html5QrCode.stop();
+                }
+                
+                isScanning = false;
+                document.getElementById('scanner-placeholder').style.display = 'block';
+                document.getElementById('qr-reader-container').style.display = 'none';
+                document.getElementById('start-scanner-btn').style.display = 'inline-block';
+                document.getElementById('stop-scanner-btn').style.display = 'none';
+                updateScannerStatus('stopped', 'Caméra arrêtée');
+            } catch (err) {
+                console.error('Erreur lors de l\'arrêt du scanner:', err);
+            }
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // QR code detected
+            console.log(`QR Code détecté: ${decodedText}`);
+            
+            // Fill the access code input (uppercase for consistency)
+            document.getElementById('accessCode').value = decodedText.toUpperCase();
+            
+            // Stop scanner briefly to show result
+            const wasScanning = isScanning;
+            if (wasScanning) {
+                stopScanner();
+            }
+            
+            // Automatically validate access
+            validateAccess();
+            
+            // Visual and audio feedback
+            updateScannerStatus('stopped', '✅ QR Code scanné! Vérification...');
+            
+            // Vibrate on mobile if supported
+            if (navigator.vibrate) {
+                navigator.vibrate(200);
+            }
+            
+            // Restart scanner after 3 seconds if it was running
+            if (wasScanning) {
+                setTimeout(() => {
+                    // Auto-restart option (commented out - user can restart manually)
+                    // startScanner();
+                }, 3000);
+            }
+        }
+
+        function onScanFailure(error) {
+            // Scanner is working but no QR code detected yet
+            // We don't need to do anything here
+        }
+
+        function updateScannerStatus(status, message) {
+            const statusDiv = document.getElementById('scanner-status');
+            statusDiv.className = `scanner-status ${status}`;
+            statusDiv.textContent = message;
+        }
+
+        // Validate Access
+        function validateAccess() {
+            const code = document.getElementById('accessCode').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('accessResult');
+            
+            if (!code) {
+                resultDiv.innerHTML = '<div class="alert alert-warning">⚠️ Veuillez entrer un numéro d\'adhérent</div>';
+                return;
+            }
+            
+            // Find member (case insensitive)
+            const member = members.find(m => m.id.toUpperCase() === code);
+            
+            if (!member) {
+                resultDiv.innerHTML = '<div class="alert alert-danger">❌ Adhérent non trouvé<br>Code saisi: <strong>' + code + '</strong></div>';
+                return;
+            }
+            
+            const status = getMemberStatus(member);
+            const daysLeft = getDaysLeft(member);
+            const sessionsLeft = getSessionsLeft(member);
+            const daysUsed = getDaysUsed(member);
+            const daysAbsent = getDaysAbsent(member);
+            
+            // Check if subscription has expired (time-based)
+            if (daysLeft <= 0) {
+                const endDate = getEndDate(member);
+                resultDiv.innerHTML = `
+                    <div class="alert alert-danger" style="font-size: 1.1rem;">
+                        ❌ <strong>ACCÈS REFUSÉ</strong><br><br>
+                        <strong>${member.firstName} ${member.lastName}</strong> (#${member.id})<br><br>
+                        
+                        <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                            <strong>🚫 Abonnement Expiré</strong><br>
+                            Date d'expiration : <strong>${new Date(endDate).toLocaleDateString('fr-FR')}</strong><br>
+                            Type : ${member.subscriptionType.toUpperCase()}<br>
+                            Durée totale : ${member.duration} jours<br><br>
+                            
+                            <strong>📊 Statistiques de l'abonnement :</strong><br>
+                            • Jours écoulés : <strong>${daysUsed} jours</strong><br>
+                            • Jours de présence : <strong style="color: var(--success)">${getDaysPresent(member)} jours</strong><br>
+                            • Jours d'absence : <strong style="color: var(--danger)">${daysAbsent} jours</strong><br>
+                            • Séances effectuées : <strong>${member.sessionsDone} / ${member.totalSessions}</strong><br><br>
+                            
+                            <strong style="color: var(--warning)">⚠️ L'abonnement doit être renouvelé</strong>
+                        </div>
+                    </div>
+                `;
+                
+                // Vibrate and play error sound on mobile
+                if (navigator.vibrate) {
+                    navigator.vibrate([200, 100, 200]);
+                }
+                
+                return;
+            }
+            
+            // Check if all sessions are used up
+            if (sessionsLeft <= 0) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-danger" style="font-size: 1.1rem;">
+                        ❌ <strong>ACCÈS REFUSÉ</strong><br><br>
+                        <strong>${member.firstName} ${member.lastName}</strong> (#${member.id})<br><br>
+                        
+                        <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                            <strong>🚫 Quota de Séances Épuisé</strong><br>
+                            Séances utilisées : <strong>${member.sessionsDone} / ${member.totalSessions}</strong><br>
+                            Jours restants : ${daysLeft} jours<br><br>
+                            
+                            <strong>📊 Statistiques :</strong><br>
+                            • Jours de présence : <strong style="color: var(--success)">${getDaysPresent(member)} jours</strong><br>
+                            • Jours d'absence : <strong style="color: var(--danger)">${daysAbsent} jours</strong><br>
+                            • Taux d'assiduité : <strong>${getAttendanceRate(member)}%</strong><br><br>
+                            
+                            <strong style="color: var(--warning)">⚠️ Toutes les séances ont été utilisées</strong>
+                        </div>
+                    </div>
+                `;
+                
+                // Vibrate on mobile
+                if (navigator.vibrate) {
+                    navigator.vibrate([200, 100, 200]);
+                }
+                
+                return;
+            }
+            
+            // Access granted - Record access
+            const memberIndex = members.findIndex(m => m.id === member.id);
+            members[memberIndex].sessionsDone++;
+            if (!members[memberIndex].accessHistory) {
+                members[memberIndex].accessHistory = [];
+            }
+            members[memberIndex].accessHistory.push(new Date().toISOString());
+            
+            localStorage.setItem('terangaMembers', JSON.stringify(members));
+            
+            // Add to today's access history
+            accessHistory.push({
+                memberId: member.id,
+                memberName: `${member.firstName} ${member.lastName}`,
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('terangaAccessHistory', JSON.stringify(accessHistory));
+            
+            const newSessionsLeft = getSessionsLeft(members[memberIndex]);
+            const newDaysPresent = getDaysPresent(members[memberIndex]);
+            const newAttendanceRate = getAttendanceRate(members[memberIndex]);
+            
+            resultDiv.innerHTML = `
+                <div class="alert alert-success" style="font-size: 1.1rem;">
+                    ✅ <strong>ACCÈS AUTORISÉ</strong><br><br>
+                    <strong style="font-size: 1.3rem;">${member.firstName} ${member.lastName}</strong><br>
+                    <span style="opacity: 0.8;">#${member.id}</span><br><br>
+                    
+                    <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                        <strong>📊 Statistiques Mises à Jour :</strong><br><br>
+                        • Séances restantes : <strong>${newSessionsLeft} / ${member.totalSessions}</strong><br>
+                        • Jours restants : <strong>${daysLeft} jours</strong><br>
+                        • Jours de présence : <strong style="color: var(--accent)">${newDaysPresent} jours</strong><br>
+                        • Taux d'assiduité : <strong style="color: ${newAttendanceRate >= 70 ? 'var(--success)' : newAttendanceRate >= 40 ? 'var(--warning)' : 'var(--danger)'}">
+                            ${newAttendanceRate}%
+                        </strong><br><br>
+                        
+                        ${newSessionsLeft <= 5 ? '<strong style="color: var(--warning)">⚠️ Il reste seulement ' + newSessionsLeft + ' séances !</strong><br>' : ''}
+                        ${daysLeft <= 7 ? '<strong style="color: var(--warning)">⚠️ L\'abonnement expire dans ' + daysLeft + ' jours !</strong>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('accessCode').value = '';
+            updateDashboard();
+            updateAccessHistory();
+            renderMembers();
+            
+            // Scroll to result on mobile
+            if (window.innerWidth <= 768) {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            
+            // Success vibration on mobile
+            if (navigator.vibrate) {
+                navigator.vibrate(200);
+            }
+        }
+
+        // Update Access History
+        function updateAccessHistory() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayAccess = accessHistory.filter(a => a.timestamp.startsWith(today));
+            
+            const historyDiv = document.getElementById('todayAccessHistory');
+            
+            if (todayAccess.length === 0) {
+                historyDiv.innerHTML = '<div class="empty-state"><p>Aucun accès enregistré aujourd\'hui</p></div>';
+                return;
+            }
+            
+            historyDiv.innerHTML = todayAccess.reverse().map(access => `
+                <div class="access-item">
+                    <span class="access-date">${access.memberName}</span>
+                    <span class="access-time">${new Date(access.timestamp).toLocaleTimeString('fr-FR')}</span>
+                </div>
+            `).join('');
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            const total = members.length;
+            const active = members.filter(m => getMemberStatus(m) === 'active').length;
+            const expired = members.filter(m => getMemberStatus(m) === 'expired').length;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayAccess = accessHistory.filter(a => a.timestamp.startsWith(today)).length;
+            
+            // Header stats
+            document.getElementById('totalMembers').textContent = total;
+            document.getElementById('activeMembers').textContent = active;
+            document.getElementById('todayAccess').textContent = todayAccess;
+            
+            // Dashboard stats
+            document.getElementById('dashTotalMembers').textContent = total;
+            document.getElementById('dashActiveMembers').textContent = active;
+            document.getElementById('dashExpiredMembers').textContent = expired;
+            document.getElementById('dashTodayAccess').textContent = todayAccess;
+            
+            // Attendance Analysis
+            const activeMembers = members.filter(m => getMemberStatus(m) === 'active');
+            let totalAttendanceRate = 0;
+            let totalPresent = 0;
+            let totalAbsent = 0;
+            
+            activeMembers.forEach(m => {
+                totalAttendanceRate += getAttendanceRate(m);
+                totalPresent += getDaysPresent(m);
+                totalAbsent += getDaysAbsent(m);
+            });
+            
+            const avgAttendanceRate = activeMembers.length > 0 ? Math.round(totalAttendanceRate / activeMembers.length) : 0;
+            
+            const attendanceDiv = document.getElementById('attendanceAnalysis');
+            attendanceDiv.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div style="background: rgba(42, 157, 143, 0.1); padding: 1.5rem; border-radius: 10px; border: 2px solid var(--accent);">
+                        <h4 style="color: var(--text-gray); font-size: 0.9rem; margin-bottom: 0.5rem;">Taux d'Assiduité Moyen</h4>
+                        <div style="font-size: 2.5rem; font-weight: 800; color: ${avgAttendanceRate >= 70 ? 'var(--success)' : avgAttendanceRate >= 40 ? 'var(--warning)' : 'var(--danger)'};">
+                            ${avgAttendanceRate}%
+                        </div>
+                        <small style="color: var(--text-gray);">${avgAttendanceRate >= 70 ? 'Excellent' : avgAttendanceRate >= 40 ? 'Moyen' : 'À améliorer'}</small>
+                    </div>
+                    <div style="background: rgba(76, 175, 80, 0.1); padding: 1.5rem; border-radius: 10px; border: 2px solid var(--success);">
+                        <h4 style="color: var(--text-gray); font-size: 0.9rem; margin-bottom: 0.5rem;">Total Jours de Présence</h4>
+                        <div style="font-size: 2.5rem; font-weight: 800; color: var(--success);">
+                            ${totalPresent}
+                        </div>
+                        <small style="color: var(--text-gray);">Tous les adhérents actifs</small>
+                    </div>
+                    <div style="background: rgba(230, 57, 70, 0.1); padding: 1.5rem; border-radius: 10px; border: 2px solid var(--danger);">
+                        <h4 style="color: var(--text-gray); font-size: 0.9rem; margin-bottom: 0.5rem;">Total Jours d'Absence</h4>
+                        <div style="font-size: 2.5rem; font-weight: 800; color: var(--danger);">
+                            ${totalAbsent}
+                        </div>
+                        <small style="color: var(--text-gray);">Jours perdus par les adhérents</small>
+                    </div>
+                </div>
+            `;
+            
+            // Expiration alerts
+            const expirationAlerts = members.filter(m => {
+                const status = getMemberStatus(m);
+                const daysLeft = getDaysLeft(m);
+                return status === 'active' && daysLeft <= 7;
+            });
+            
+            const alertsDiv = document.getElementById('expirationAlerts');
+            
+            if (expirationAlerts.length === 0) {
+                alertsDiv.innerHTML = '<p style="color: var(--text-gray);">✅ Aucune alerte d\'expiration</p>';
+            } else {
+                alertsDiv.innerHTML = expirationAlerts.map(member => `
+                    <div class="alert alert-warning">
+                        ⚠️ L'abonnement de <strong>${member.firstName} ${member.lastName}</strong> expire dans ${getDaysLeft(member)} jours
+                    </div>
+                `).join('');
+            }
+            
+            // Absence alerts (members with low attendance rate)
+            const absenceAlerts = members.filter(m => {
+                const status = getMemberStatus(m);
+                const attendanceRate = getAttendanceRate(m);
+                const daysUsed = getDaysUsed(m);
+                return status === 'active' && attendanceRate < 40 && daysUsed >= 7; // At least 7 days elapsed
+            });
+            
+            const absenceDiv = document.getElementById('absenceAlerts');
+            
+            if (absenceAlerts.length === 0) {
+                absenceDiv.innerHTML = '<p style="color: var(--text-gray);">✅ Aucun problème d\'assiduité détecté</p>';
+            } else {
+                absenceDiv.innerHTML = absenceAlerts.map(member => {
+                    const attendanceRate = getAttendanceRate(member);
+                    const daysAbsent = getDaysAbsent(member);
+                    return `
+                        <div class="alert alert-danger">
+                            ⚠️ <strong>${member.firstName} ${member.lastName}</strong> - Assiduité: <strong>${attendanceRate}%</strong> 
+                            (${daysAbsent} jours d'absence sur ${getDaysUsed(member)} jours écoulés)
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Switch Tab
+        function switchTab(tabName) {
+            // Stop scanner when leaving access tab
+            if (isScanning && tabName !== 'access') {
+                stopScanner();
+            }
+            
+            // Update nav
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update sections
+            document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Show Alert
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '100px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.maxWidth = '400px';
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Click outside modal to close
+        window.onclick = function(event) {
+            const modal = document.getElementById('profileModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>
